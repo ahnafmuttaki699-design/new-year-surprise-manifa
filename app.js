@@ -3,47 +3,84 @@
   var $ = function(id){ return document.getElementById(id); };
   var name = C.girlfriendName || "Manifa";
   var yearLabel = C.yearLabel || "2027";
+  var photos = C.photos || [];
 
-  /* ---------- Config-driven text & photo ---------- */
-  if (C.heroPhoto) $("heroPhoto").src = C.heroPhoto;
-  $("heroCaption").textContent = C.heroCaption || "";
-  $("wishYear").textContent = yearLabel;
+  /* ---------- Config-driven text ---------- */
+  if (C.unlockLabel) $("unlockLabel").textContent = C.unlockLabel;
   $("yearLabel").textContent = yearLabel;
-  if (C.loveLetterTitle) $("loveLetterTitle").textContent = C.loveLetterTitle;
+  if (C.letterTitle) $("letterTitle").textContent = C.letterTitle;
+  if (C.letterIntro) $("letterIntro").textContent = C.letterIntro;
+  if (C.letterText) $("letterText").textContent = C.letterText;
   if (C.signature) $("loveSignature").textContent = C.signature;
-  if (C.fireworksButton) $("fireworksBtn").textContent = C.fireworksButton;
-  if (C.celebrateButton) $("celebrateBtn").textContent = C.celebrateButton;
-  (C.loveLetter || []).forEach(function(para){
-    var p = document.createElement("p"); p.textContent = para; $("loveLetterBody").appendChild(p);
-  });
 
-  /* ---------- Typed heading ---------- */
-  var full = (C.headingPrefix || "Happy New Year, ") + name + "!";
-  if (yearLabel) full += " " + yearLabel;
-  var typedEl = $("typedText"); typedEl.setAttribute("aria-label", full);
-  (function tick(){ var i = 0; (function step(){ typedEl.textContent = full.slice(0, ++i); if (i < full.length) setTimeout(step, 80); })(); })();
-
-  /* ---------- Countdown to 1 Jan 2027 (Asia/Dhaka) ---------- */
+  /* ---------- Unlock time (2027-01-01 00:00 Asia/Dhaka) ---------- */
   var target = new Date(C.targetDate || "2027-01-01T00:00:00+06:00").getTime();
-  var celebratedShown = false;
+  var preview = false;
+  try { preview = !!(C.previewEnabled && /[?&]preview=1(?:&|$)/.test(window.location.search)); } catch(e) {}
+  if (preview) target = Date.now() - 1000; // owner-only ?preview=1 test link
+
+  var unlocked = false;
   function pad(n){ return String(n).padStart(2, "0"); }
   function updateCountdown(){
     var diff = target - Date.now();
-    if (diff <= 0) {
-      $("cdDays").textContent = "00"; $("cdHours").textContent = "00"; $("cdMins").textContent = "00"; $("cdSecs").textContent = "00";
-      $("countdownStatus").textContent = "Happy New Year, " + name + "! " + yearLabel + " is here!";
-      $("countdown").classList.add("hidden");
-      if (!celebratedShown) { celebratedShown = true; $("celebrated").classList.remove("hidden"); celebrate(); }
-      return;
-    }
+    if (diff <= 0) { unlock(); return; }
     var s = Math.floor(diff / 1000);
     $("cdSecs").textContent = pad(s % 60);
     $("cdMins").textContent = pad(Math.floor(s / 60) % 60);
     $("cdHours").textContent = pad(Math.floor(s / 3600) % 24);
     $("cdDays").textContent = pad(Math.floor(s / 86400));
-    $("countdownStatus").textContent = "Counting down to 1 January " + yearLabel + " (midnight, Dhaka time)...";
+    $("countdownStatus").textContent = "Counting down to midnight — " + pad(Math.floor(s / 86400)) + "d " + pad(Math.floor(s / 3600) % 24) + "h " + pad(Math.floor(s / 60) % 60) + "m " + pad(s % 60) + "s to go...";
   }
-  updateCountdown(); setInterval(updateCountdown, 1000);
+
+  function unlock(){
+    if (unlocked) return; unlocked = true;
+    $("lockedSection").classList.add("hidden");
+    $("unlockedSection").classList.remove("hidden");
+    $("letterSection").classList.remove("hidden");
+    window.scrollTo(0, 0);
+    startTyping();
+    celebrate();
+    setTimeout(function(){ fireworksShow(4); }, 1800);
+  }
+
+  /* ---------- Typed heading (starts at unlock) ---------- */
+  var typingStarted = false;
+  function startTyping(){
+    if (typingStarted) return; typingStarted = true;
+    var full = "Happy New Year, " + name + "! " + yearLabel;
+    var typedEl = $("typedText"); typedEl.setAttribute("aria-label", full);
+    var i = 0;
+    (function step(){ typedEl.textContent = full.slice(0, ++i); if (i < full.length) setTimeout(step, 70); })();
+  }
+
+  /* ---------- Photo tap-through (one by one) ---------- */
+  var idx = 0;
+  var dotsWrap = $("slideDots");
+  photos.forEach(function(){ var d = document.createElement("span"); d.className = "dot"; dotsWrap.appendChild(d); });
+  photos.forEach(function(p){ var im = new Image(); im.src = p.src; }); // preload
+  function showPhoto(n){
+    if (!photos.length) return;
+    idx = Math.max(0, Math.min(n, photos.length - 1));
+    var p = photos[idx];
+    var img = $("slidePhoto");
+    img.src = p.src;
+    img.alt = "A beautiful photo of Manifa";
+    $("slideCaption").textContent = p.caption || "";
+    $("slideCounter").textContent = (idx + 1) + " / " + photos.length;
+    Array.prototype.forEach.call(dotsWrap.children, function(d, i){ d.classList.toggle("on", i === idx); });
+    $("prevPhotoBtn").style.visibility = idx === 0 ? "hidden" : "visible";
+    $("nextPhotoBtn").textContent = idx === photos.length - 1 ? "Read my letter ↓" : "Next photo →";
+    var wrap = $("photoTap");
+    wrap.classList.remove("float-in"); void wrap.offsetWidth; wrap.classList.add("float-in");
+  }
+  function nextPhoto(){
+    if (idx < photos.length - 1) showPhoto(idx + 1);
+    else { var l = $("letterSection"); if (l) l.scrollIntoView({ behavior: "smooth" }); }
+  }
+  $("nextPhotoBtn").addEventListener("click", function(e){ e.stopPropagation(); nextPhoto(); });
+  $("prevPhotoBtn").addEventListener("click", function(e){ e.stopPropagation(); showPhoto(idx - 1); });
+  $("photoTap").addEventListener("click", function(e){ e.stopPropagation(); nextPhoto(); });
+  showPhoto(0);
 
   /* ---------- Petals ---------- */
   function spawnPetals(){
@@ -129,33 +166,19 @@
       else { ctx.clearRect(0,0,canvas.width,canvas.height); confettiRunning = false; }
     })();
   }
-
   function celebrate(){ fireworksShow(6); launchConfetti(); }
 
-  /* ---------- Wishes cards ---------- */
-  var grid = $("wishesGrid");
-  (C.wishes || []).forEach(function(text){
-    var b = document.createElement("button"); b.type = "button"; b.className = "wish-card";
-    var star = document.createElement("span"); star.className = "star"; star.textContent = "✨";
-    b.appendChild(star); b.appendChild(document.createTextNode(text));
-    b.setAttribute("aria-label", "Keep this wish: " + text);
-    b.addEventListener("click", function(){ b.classList.toggle("kept"); star.textContent = b.classList.contains("kept") ? "💖" : "✨"; });
-    grid.appendChild(b);
-  });
-
-  /* ---------- Buttons & taps ---------- */
-  $("fireworksBtn").addEventListener("click", function(){ fireworksShow(5); });
-  $("celebrateBtn").addEventListener("click", function(){ launchConfetti(); });
-  $("makeWishBtn").addEventListener("click", function(){
-    $("wishMessage").textContent = "Your wish for " + yearLabel + " is on its way, my love ♥";
-    celebrate();
-  });
-  $("finaleBtn").addEventListener("click", celebrate);
+  /* ---------- Buttons & taps (fireworks only after unlock) ---------- */
+  $("fireworksBtn").addEventListener("click", function(e){ e.stopPropagation(); fireworksShow(5); });
+  $("celebrateBtn").addEventListener("click", function(e){ e.stopPropagation(); launchConfetti(); });
+  $("finaleBtn").addEventListener("click", function(e){ e.stopPropagation(); celebrate(); });
   document.addEventListener("click", function(e){
+    if (!unlocked) return;
     if (e.target.closest("button, a")) return;
     launchFirework(e.clientX, Math.max(e.clientY, 70));
   });
 
-  /* ---------- Gentle welcome fireworks ---------- */
-  setTimeout(function(){ fireworksShow(3); }, 700);
+  /* ---------- Countdown tick: locked -> auto-unlock at midnight ---------- */
+  updateCountdown();
+  setInterval(updateCountdown, 1000);
 })();

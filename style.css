@@ -42,3 +42,17 @@ h2{font-size:clamp(26px,7vw,38px);margin:0 0 12px;color:#7e22ce}
 .final-line{font-size:20px;font-weight:800;color:#9d174d;margin:22px 0 0}
 @media (max-width:420px){.wishes-grid{grid-template-columns:1fr}.unit{min-width:64px}.unit span{font-size:26px}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto}}
+
+/* Locked-midnight upgrade */
+.lock-icon{font-size:64px;margin:0 0 8px;animation:bob 2.2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.locked-title{font-size:clamp(28px,8vw,44px);line-height:1.2;margin:0 0 14px;color:#9d174d}
+.small-note{font-size:15px}
+.slideshow{width:100%;display:flex;flex-direction:column;align-items:center;margin-top:10px}
+.counter{font-weight:800;color:#9333ea;margin:14px 0 4px;font-size:15px}
+.dots{display:flex;gap:7px;justify-content:center;margin:6px 0 2px;flex-wrap:wrap}
+.dot{width:10px;height:10px;border-radius:999px;background:#f9a8d4;border:1px solid #ec4899}
+.dot.on{background:#be185d;transform:scale(1.25)}
+.photo-wrap{cursor:pointer}
+.photo-wrap img{width:100%;height:auto;display:block}
+.letter-exact{font-size:19px!important;line-height:1.7!important;font-weight:700;color:#9d174d!important}

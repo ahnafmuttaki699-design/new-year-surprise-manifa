@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Happy New Year, Manifa</title>
-<meta name="description" content="A romantic New Year surprise for Manifa - countdown, fireworks and confetti for 2027.">
-<link rel="stylesheet" href="style.css">
+<meta name="description" content="A locked New Year surprise for Manifa - it unlocks at midnight on 1 January 2027, with fireworks, photos and a love letter.">
+<link rel="stylesheet" href="style.css?v=3-midnight">
 </head>
 <body>
 <canvas id="fireworksCanvas" aria-hidden="true"></canvas>
@@ -13,56 +13,59 @@
 <div id="petals" aria-hidden="true"></div>
 
 <main>
-  <section class="screen hero">
-    <p class="kicker">A New Year surprise for you</p>
-    <h1 id="typedText" class="typed" aria-label="Happy New Year, Manifa!"></h1>
-    <p class="soft">A brand new year is almost here - and I get to spend it loving you.</p>
-
-    <div id="countdown" class="countdown" role="timer" aria-label="Countdown to New Year">
+  <!-- LOCKED until midnight -->
+  <section class="screen" id="lockedSection">
+    <p class="lock-icon" aria-hidden="true">🔒</p>
+    <p class="kicker">A surprise for Manifa</p>
+    <h1 class="locked-title">Something special is locked until midnight</h1>
+    <p class="soft">This surprise unlocks at <strong id="unlockLabel">12:00 AM on 1 January 2027 (Dhaka time)</strong>.</p>
+    <div id="countdown" class="countdown" role="timer" aria-label="Countdown to midnight">
       <div class="unit"><span id="cdDays">--</span><small>days</small></div>
       <div class="unit"><span id="cdHours">--</span><small>hours</small></div>
       <div class="unit"><span id="cdMins">--</span><small>mins</small></div>
       <div class="unit"><span id="cdSecs">--</span><small>secs</small></div>
     </div>
-    <p id="countdownStatus" class="status" role="status">Counting down to 1 January 2027...</p>
+    <p id="countdownStatus" class="status" role="status">Counting down to midnight...</p>
+    <p class="soft small-note">Open this page just before midnight and keep it open — at 12:00 it will unlock by itself. No code needed.</p>
+    <p class="hint">Made with love, just for you ♥</p>
+  </section>
 
-    <div id="celebrated" class="hidden">
-      <p class="big-year" id="yearLabel">2027</p>
-      <p class="soft">Happy New Year, my love. This year is ours.</p>
-    </div>
-
+  <!-- UNLOCKED celebration + photos -->
+  <section class="screen hidden" id="unlockedSection">
+    <p class="kicker">It's midnight!</p>
+    <h1 id="typedText" class="typed" aria-label="Happy New Year, Manifa! 2027"></h1>
+    <p class="big-year" id="yearLabel">2027</p>
+    <p class="soft">Happy New Year, my love. This year is ours.</p>
     <div class="actions">
       <button id="fireworksBtn" class="primary-btn" type="button">Launch fireworks</button>
       <button id="celebrateBtn" class="ghost-btn" type="button">Celebrate with confetti</button>
     </div>
     <p class="hint">Tap the sky anywhere for fireworks</p>
-    <a class="next-link" href="#wishesSection">Next: My wishes for you ↓</a>
-  </section>
 
-  <section class="screen" id="photoSection">
-    <p class="kicker">For the new year</p>
-    <div class="photo-wrap float-in">
-      <img id="heroPhoto" src="assets/hero.jpg" alt="A beautiful photo of Manifa">
+    <div class="slideshow" id="slideshow">
+      <p class="kicker">Tap through our moments</p>
+      <div class="photo-wrap float-in" id="photoTap">
+        <img id="slidePhoto" src="assets/photo-1.jpg" alt="A beautiful photo of Manifa">
+      </div>
+      <p id="slideCounter" class="counter">1 / 8</p>
+      <div id="slideDots" class="dots" aria-hidden="true"></div>
+      <p id="slideCaption" class="caption"></p>
+      <div class="actions">
+        <button id="prevPhotoBtn" class="ghost-btn" type="button">← Back</button>
+        <button id="nextPhotoBtn" class="primary-btn" type="button">Next photo →</button>
+      </div>
+      <p class="hint">Tap the photo to see the next one</p>
     </div>
-    <p id="heroCaption" class="caption"></p>
-    <a class="next-link" href="#wishesSection">Next: My wishes for you ↓</a>
+    <a class="next-link" href="#letterSection">Skip to my letter ↓</a>
   </section>
 
-  <section class="screen" id="wishesSection">
-    <p class="kicker">From my heart</p>
-    <h2>My wish for you in <span id="wishYear">2027</span></h2>
-    <p class="soft">Tap each star to keep a wish close.</p>
-    <div id="wishesGrid" class="wishes-grid"></div>
-    <button id="makeWishBtn" class="primary-btn" type="button">✨ Make a wish ✨</button>
-    <p id="wishMessage" class="status" role="status"></p>
-    <a class="next-link" href="#letterSection">Next: My letter ↓</a>
-  </section>
-
-  <section class="screen" id="letterSection">
+  <!-- LETTER ending -->
+  <section class="screen hidden" id="letterSection">
     <p class="kicker">One last thing</p>
     <article class="letter">
-      <h2 id="loveLetterTitle">My New Year wish for you</h2>
-      <div id="loveLetterBody"></div>
+      <h2 id="letterTitle">For you, Manifa</h2>
+      <p id="letterIntro"></p>
+      <p id="letterText" class="letter-exact"></p>
       <p id="loveSignature" class="signature"></p>
     </article>
     <button id="finaleBtn" class="primary-btn" type="button">Happy New Year!</button>
@@ -70,7 +73,7 @@
   </section>
 </main>
 
-<script src="config.js"></script>
-<script src="app.js"></script>
+<script src="config.js?v=3-midnight"></script>
+<script src="app.js?v=3-midnight"></script>
 </body>
 </html>
